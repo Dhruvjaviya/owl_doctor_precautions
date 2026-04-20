@@ -1,0 +1,40 @@
+<div class="auth-container">
+  <mat-card class="auth-card">
+    <mat-card-header style="text-align: center; display: flex; flex-direction: column; align-items: center;">
+      <div style="background: linear-gradient(135deg, var(--color-primary), var(--color-primary-light)); border-radius: 50%; width: 64px; height: 64px; display: flex; align-items: center; justify-content: center; margin-bottom: 1rem; color: white;">
+        <mat-icon style="font-size: 36px; height: 36px; width: 36px;">medical_services</mat-icon>
+      </div>
+      <mat-card-title style="font-family: 'Outfit', sans-serif;">Welcome Back</mat-card-title>
+      <mat-card-subtitle>Sign in to Clinical AI</mat-card-subtitle>
+    </mat-card-header>
+    
+    <mat-card-content>
+      <div *ngIf="errorMessage" class="error-message">
+        {{ errorMessage }}
+      </div>
+
+      <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="auth-form">
+        <mat-form-field appearance="outline">
+          <mat-label>Email</mat-label>
+          <input matInput type="email" formControlName="email" placeholder="Enter your email" required />
+          <mat-error *ngIf="loginForm.get('email')?.hasError('required')">Email is required</mat-error>
+          <mat-error *ngIf="loginForm.get('email')?.hasError('email')">Invalid email format</mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Password</mat-label>
+          <input matInput type="password" formControlName="password" placeholder="Enter your password" required />
+          <mat-error *ngIf="loginForm.get('password')?.hasError('required')">Password is required</mat-error>
+        </mat-form-field>
+
+        <button mat-flat-button color="primary" type="submit" [disabled]="loginForm.invalid" class="submit-btn">
+          Login
+        </button>
+      </form>
+    </mat-card-content>
+    
+    <mat-card-actions class="auth-actions">
+      <span>Don't have an account? <a routerLink="/register">Register</a></span>
+    </mat-card-actions>
+  </mat-card>
+</div>

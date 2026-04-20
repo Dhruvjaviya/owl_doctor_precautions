@@ -1,0 +1,187 @@
+<div class="vp-wrap">
+
+  <!-- ══ HERO HEADER ══════════════════════════════════════════════════════ -->
+  <div class="vp-hero">
+    <div class="hero-left">
+      <div class="hero-icon">
+        <mat-icon>mic</mat-icon>
+      </div>
+      <div>
+        <h1 class="hero-title">Voice Prescription</h1>
+        <p class="hero-sub">Speak → AI transcribes → Structured prescription → PDF</p>
+      </div>
+    </div>
+    <button *ngIf="recordingState !== 'idle'" class="btn-new" (click)="onReset()">
+      <mat-icon>refresh</mat-icon> New
+    </button>
+  </div>
+
+  <!-- ══ MIC SECTION ══════════════════════════════════════════════════════ -->
+  <div class="mic-section">
+
+    <!-- Pulse rings -->
+    <div class="pulse-rings" [class.active]="isRecording">
+      <span class="ring r1"></span>
+      <span class="ring r2"></span>
+      <span class="ring r3"></span>
+    </div>
+
+    <!-- Mic button -->
+    <button
+      id="mic-btn"
+      class="mic-btn"
+      [class.recording]="isRecording"
+      [class.processing]="isProcessing"
+      [disabled]="isProcessing || isExtracting"
+      (click)="onMicClick()"
+      [matTooltip]="isRecording ? 'Click to stop' : 'Click to speak'"
+    >
+      <mat-icon>{{ isRecording ? 'stop' : 'mic' }}</mat-icon>
+    </button>
+
+    <!-- Status label -->
+    <p class="mic-status">
+      <ng-container *ngIf="recordingState === 'idle'">Tap mic and speak your prescription</ng-container>
+      <ng-container *ngIf="isRecording">
+        <span class="rec-dot"></span> Listening… tap again to stop
+      </ng-container>
+      <ng-container *ngIf="isProcessing">Transcribing with Sarvam AI…</ng-container>
+      <ng-container *ngIf="isExtracting">Extracting prescription fields…</ng-container>
+      <ng-container *ngIf="recordingState === 'done' && !isExtracting && hasPrescription">
+        ✓ Prescription ready
+      </ng-container>
+      <ng-container *ngIf="recordingState === 'error'">Something went wrong</ng-container>
+    </p>
+
+  </div>
+
+  <!-- ══ ERROR BANNER ══════════════════════════════════════════════════════ -->
+  <div *ngIf="error" class="error-banner">
+    <mat-icon>error_outline</mat-icon>
+    <span>{{ error }}</span>
+    <button class="dismiss-btn" (click)="error = null">✕</button>
+  </div>
+
+  <!-- ══ PROCESSING SPINNER ════════════════════════════════════════════════ -->
+  <div *ngIf="isProcessing || isExtracting" class="spinner-row">
+    <mat-spinner diameter="28" strokeWidth="3"></mat-spinner>
+    <span>{{ isProcessing ? 'Converting speech to text…' : 'Analysing with Clinical AI…' }}</span>
+  </div>
+
+  <!-- ══ TRANSCRIPT ════════════════════════════════════════════════════════ -->
+  <div *ngIf="transcript" class="card transcript-card">
+    <div class="card-head">
+      <mat-icon>record_voice_over</mat-icon>
+      <span class="card-label">VOICE TRANSCRIPT</span>
+      <button class="btn-ghost-sm" (click)="onReExtract()">
+        <mat-icon>auto_awesome</mat-icon> Re-extract
+      </button>
+    </div>
+    <textarea
+      id="transcript-input"
+      class="transcript-area"
+      [(ngModel)]="transcript"
+      rows="3"
+      placeholder="Your spoken words will appear here…"
+    ></textarea>
+  </div>
+
+  <!-- ══ PRESCRIPTION CARD ═════════════════════════════════════════════════ -->
+  <div *ngIf="hasPrescription && !isExtracting" class="card rx-card" id="prescription-card">
+
+    <!-- Rx header -->
+    <div class="rx-head">
+      <div class="rx-badge-wrap">
+        <span class="rx-badge">Rx</span>
+        <div>
+          <h2 class="rx-title">Prescription</h2>
+          <p class="rx-date">{{ today | date:'dd MMM yyyy' }}</p>
+        </div>
+      </div>
+      <div class="confidence-badge" [ngClass]="confidenceClass(prescription!.confidence)">
+        <mat-icon>{{ confidenceIcon(prescription!.confidence) }}</mat-icon>
+        <span>{{ prescription!.confidence }}</span>
+      </div>
+    </div>
+
+    <!-- Drug table -->
+    <div class="table-scroll">
+      <table class="drug-table">
+        <thead>
+          <tr>
+            <th>Drug Name</th>
+            <th>Dosage</th>
+            <th>Frequency</th>
+            <th>Duration</th>
+            <th>Instructions</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let drug of editableDrugs; let i = index" class="drug-row">
+            <td><input id="drug-name-{{i}}"  class="cell-input" [(ngModel)]="drug.drugName"     placeholder="Drug name"       /></td>
+            <td><input id="drug-dosage-{{i}}" class="cell-input" [(ngModel)]="drug.dosage"       placeholder="e.g. 500mg"      /></td>
+            <td><input id="drug-freq-{{i}}"   class="cell-input" [(ngModel)]="drug.frequency"    placeholder="e.g. Twice daily"/></td>
+            <td><input id="drug-dur-{{i}}"    class="cell-input" [(ngModel)]="drug.duration"     placeholder="e.g. 5 Days"     /></td>
+            <td><input id="drug-instr-{{i}}"  class="cell-input" [(ngModel)]="drug.instructions" placeholder="After food…"     /></td>
+            <td>
+              <button class="btn-remove" (click)="removeDrugRow(i)" matTooltip="Remove">
+                <mat-icon>remove_circle_outline</mat-icon>
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Add row -->
+    <button class="btn-add-row" (click)="addDrugRow()">
+      <mat-icon>add_circle_outline</mat-icon> Add Medication
+    </button>
+
+    <!-- PDF download -->
+    <div class="rx-actions">
+      <button id="download-pdf-btn" class="btn-pdf" (click)="onDownloadPdf()" [disabled]="isDownloading">
+        <mat-spinner *ngIf="isDownloading" diameter="18" strokeWidth="2"></mat-spinner>
+        <mat-icon *ngIf="!isDownloading">picture_as_pdf</mat-icon>
+        {{ isDownloading ? 'Generating…' : 'Download PDF' }}
+      </button>
+    </div>
+
+  </div>
+
+  <!-- ══ IDLE HINTS ════════════════════════════════════════════════════════ -->
+  <div *ngIf="recordingState === 'idle'" class="hints-grid">
+    <div class="hint">
+      <mat-icon>mic</mat-icon>
+      <strong>Step 1</strong>
+      <p>Tap mic and speak your prescription naturally in Hindi or English</p>
+    </div>
+    <div class="hint">
+      <mat-icon>graphic_eq</mat-icon>
+      <strong>Step 2</strong>
+      <p>Sarvam AI transcribes and understands Hinglish instantly</p>
+    </div>
+    <div class="hint">
+      <mat-icon>medication</mat-icon>
+      <strong>Step 3</strong>
+      <p>AI extracts drug, dosage, frequency & duration automatically</p>
+    </div>
+    <div class="hint">
+      <mat-icon>picture_as_pdf</mat-icon>
+      <strong>Step 4</strong>
+      <p>Review, edit if needed, then download a clean PDF</p>
+    </div>
+  </div>
+
+  <!-- Example phrases -->
+  <div *ngIf="recordingState === 'idle'" class="examples">
+    <p class="examples-label">💊 Try saying:</p>
+    <div class="chips">
+      <span class="chip">"Paracetamol 500mg twice daily for 5 days"</span>
+      <span class="chip">"Dolo 650 teen din tak do baar dena hai"</span>
+      <span class="chip">"Amoxicillin 250mg thrice a day after food for 7 days"</span>
+    </div>
+  </div>
+
+</div>

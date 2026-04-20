@@ -1,0 +1,42 @@
+﻿[INFO] Scanning for projects...
+[INFO] 
+[INFO] ------------------------< com.example:clinical >------------------------
+[INFO] Building clinical 0.0.1-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ clinical ---
+[INFO] Copying 3 resources from src\main\resources to target\classes
+[INFO] Copying 0 resource from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.14.1:compile (default-compile) @ clinical ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 38 source files with javac [debug parameters release 21] to target\classes
+[INFO] /D:/BBI/16-03-26/clinical/src/main/java/com/clinical/backend/security/JwtFilter.java: Some input files use or override a deprecated API.
+[INFO] /D:/BBI/16-03-26/clinical/src/main/java/com/clinical/backend/security/JwtFilter.java: Recompile with -Xlint:deprecation for details.
+[INFO] Some messages have been simplified; recompile with -Xdiags:verbose to get full output
+[INFO] -------------------------------------------------------------
+[ERROR] COMPILATION ERROR : 
+[INFO] -------------------------------------------------------------
+[ERROR] /D:/BBI/16-03-26/clinical/src/main/java/com/clinical/backend/service/DoctorService.java:[41,47] incompatible types: java.time.Instant cannot be converted to java.time.LocalDateTime
+[ERROR] /D:/BBI/16-03-26/clinical/src/main/java/com/clinical/backend/service/PatientService.java:[43,48] incompatible types: java.time.Instant cannot be converted to java.time.LocalDateTime
+[ERROR] /D:/BBI/16-03-26/clinical/src/main/java/com/clinical/backend/service/PrescriptionService.java:[126,53] incompatible types: java.time.Instant cannot be converted to java.time.LocalDateTime
+[INFO] 3 errors 
+[INFO] -------------------------------------------------------------
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  8.073 s
+[INFO] Finished at: 2026-03-29T23:53:54+05:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-compiler-plugin:3.14.1:compile (default-compile) on project clinical: Compilation failure: Compilation failure: 
+[ERROR] /D:/BBI/16-03-26/clinical/src/main/java/com/clinical/backend/service/DoctorService.java:[41,47] incompatible types: java.time.Instant cannot be converted to java.time.LocalDateTime
+[ERROR] /D:/BBI/16-03-26/clinical/src/main/java/com/clinical/backend/service/PatientService.java:[43,48] incompatible types: java.time.Instant cannot be converted to java.time.LocalDateTime
+[ERROR] /D:/BBI/16-03-26/clinical/src/main/java/com/clinical/backend/service/PrescriptionService.java:[126,53] incompatible types: java.time.Instant cannot be converted to java.time.LocalDateTime
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException

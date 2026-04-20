@@ -1,0 +1,28 @@
+spring:
+  application:
+    name: clinical-ai
+  profiles:
+    active: dev
+
+# Security and Application Level Properties
+jwt:
+  # Must be 256bit secret key
+  secret: ${JWT_SECRET:9a4f2c8d3b7a1e6f45c8a0b3f267d8b1d4e6f3c8a9d2b5f8e3a9c8b5f6v8a3d9}
+  access-expiration: ${JWT_EXPIRATION:900000} # 15 minutes by default
+  refresh-expiration: ${JWT_REFRESH_EXPIRATION:604800000} # 7 days by default
+
+app:
+  cookie:
+    secure: false # Overridden to true in prod profile
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+
+# Sarvam AI Speech-to-Text config
+sarvam:
+  api-key: ${SARVAM_API_KEY:sk_9ya9vmgk_POfDXWriZCRQeQSwTgpweMJf}
+  stt-url: https://api.sarvam.ai/speech-to-text-translate
+  language-code: hi-IN  # hi-IN handles Hindi + Hinglish (auto-detects English words)
